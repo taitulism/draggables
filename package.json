@@ -7,6 +7,14 @@
 	"main": "./src/index.ts",
 	"browser": "./dist/draggables.browser.js",
 	"module": "./dist/draggables.js",
+	"exports": {
+		".": {
+			"types": "./dist/types/index.d.ts",
+			"import": "./dist/draggables.js",
+			"default": "./dist/draggables.js"
+		},
+		"./package.json": "./package.json"
+	},
 	"sideEffects": false,
 	"files": [
 		"dist",
@@ -18,7 +26,8 @@
 		"test": "vitest run --config vitest.config.mjs --browser.headless --coverage.enabled",
 		"test:watch": "vitest watch --config vitest.config.mjs --browser.headless",
 		"test:browser": "vitest watch --config vitest.config.mjs",
-		"build": "tsc && vite build",
+		"build": "tsc && vite build && npm run gen:types",
+		"gen:types": "tsc -p tsconfig.build.json",
 		"preview": "vite preview",
 		"lint": "npm run check:lint",
 		"checks": "npm run check:all",
