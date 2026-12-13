@@ -143,7 +143,7 @@ export function createDragger<const O extends DraggerOptions = object> (
 
 	contextElm.addEventListener('pointerdown', onDown);
 
-	const instance = {
+	const instance: Dragger<O> = {
 		on<N extends DragEventName> (name: N, handler: NonNullable<Handlers<O>[N]>) {
 			assertName(name);
 			handlers[name] = handler;
@@ -193,4 +193,11 @@ export function createDragger<const O extends DraggerOptions = object> (
 	return instance;
 }
 
-export type Dragger = ReturnType<typeof createDragger>
+export type Dragger<O extends DraggerOptions = DraggerOptions> = {
+	on<N extends DragEventName> (name: N, handler: NonNullable<Handlers<O>[N]>): Dragger<O>
+	off (name: DragEventName): Dragger<O>
+	refreshContainerBounds (): Dragger<O>
+	update (): Dragger<O>
+	cancelDrag (): Dragger<O>
+	destroy (): void
+}
