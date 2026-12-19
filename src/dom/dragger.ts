@@ -21,6 +21,7 @@ import {
 	resolveContainer,
 	toContainerPoints,
 	createTargetResolver,
+	createClickSwallower,
 	toTranslate,
 } from './helpers';
 
@@ -32,6 +33,7 @@ export function createDragger<const O extends DraggerOptions = object> (
 	const core = new Drag({threshold: opts.threshold});
 	let handlers: Handlers<O> = {};
 	let active: Active | undefined;
+	const clickSwallower = createClickSwallower();
 
 	const unbind = () => {
 		window.removeEventListener('pointermove', onMove);
@@ -106,7 +108,7 @@ export function createDragger<const O extends DraggerOptions = object> (
 	};
 
 	const onMove = (ev: PointerEvent) => {
-		if (!active || ev.pointerId !== active.pointerId) return;
+		if (!active || active.cancelled || ev.pointerId !== active.pointerId) return;
 
 		active.lastEv = ev;
 		const move = core.move(ev.clientX, ev.clientY);
@@ -119,15 +121,24 @@ export function createDragger<const O extends DraggerOptions = object> (
 	const onUp = (ev: PointerEvent) => {
 		if (!active || ev.pointerId !== active.pointerId) return;
 
+		if (active.cancelled) {
+			unbind();
+			clickSwallower.swallow();
+			return;
+		}
+
 		const activeDrag = active;
 		const pos = core.end(ev.clientX, ev.clientY);
 		unbind();
-		if (pos) emit('dragEnd', ev, activeDrag, pos);
+		if (pos) {
+			clickSwallower.swallow();
+			emit('dragEnd', ev, activeDrag, pos);
+		}
 		handlers.release?.(toReleaseData(activeDrag));
 	};
 
 	const onScroll = () => {
-		if (!active) return;
+		if (!active || active.cancelled) return;
 
 		active.scrollDelta = measureScrollDelta(active);
 		instance.update();
@@ -135,6 +146,7 @@ export function createDragger<const O extends DraggerOptions = object> (
 
 	const onCancel = () => {
 		instance.cancelDrag();
+		unbind();
 	};
 
 	const onKey = (ev: KeyboardEvent) => {
@@ -170,14 +182,17 @@ export function createDragger<const O extends DraggerOptions = object> (
 		},
 
 		cancelDrag () {
-			if (!active) return instance;
+			if (!active || active.cancelled) return instance;
 
 			const data = toReleaseData(active);
 			const wasDragging = core.cancel();
 
-			unbind();
+			if (wasDragging) active.cancelled = true;
+			else unbind();
 
-			if (wasDragging) handlers.dragCancel?.(data);
+			if (wasDragging) {
+				handlers.dragCancel?.(data);
+			}
 			handlers.release?.(data);
 
 			return instance;
@@ -185,6 +200,8 @@ export function createDragger<const O extends DraggerOptions = object> (
 
 		destroy () {
 			instance.cancelDrag();
+			unbind();
+			clickSwallower.dispose();
 			contextElm.removeEventListener('pointerdown', onDown);
 			handlers = {};
 		},

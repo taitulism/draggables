@@ -73,6 +73,11 @@ const createNotes = () => createDragger(board, {
 
 let notes = createNotes();
 
+board.addEventListener('click', (ev) => {
+	const note = (ev.target as Element).closest<HTMLElement>('.note');
+	if (note) alert(note.dataset.name);
+});
+
 bound.addEventListener('change', () => {
 	notes.destroy();
 	notes = createNotes();

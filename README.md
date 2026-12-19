@@ -273,6 +273,8 @@ A dragger instance emits an event at each stage of the gesture. Each event carri
 
 > A click (no move past the threshold) fires only `grab` and `release`.
 
+> The native `click` that follows a drag (ended or cancelled) is suppressed. A plain click still fires.
+
 > `dragCancel` and `release` get only `{elm, grip, startLeft, startTop}` (plus `startTx`/`startTy` with [`translate`](#option-translate)), not the full [`DragState`](#drag-state).
 
 

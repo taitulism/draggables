@@ -92,4 +92,5 @@ export type Active = DragTarget & {
 	scrollAnchor: ScrollAnchor
 	scrollDelta: ScrollDelta
 	lastEv: PointerEvent
+	cancelled?: boolean
 }

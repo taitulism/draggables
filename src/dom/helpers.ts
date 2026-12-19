@@ -169,3 +169,26 @@ export const toTranslate = ({startTranslate}: Active, {dx, dy}: DragPosition) =>
 	if (!startTranslate) return {};
 	return {tx: startTranslate.x + dx, ty: startTranslate.y + dy};
 };
+
+export const createClickSwallower = () => {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+
+	const onClick = (ev: MouseEvent) => {
+		ev.stopPropagation();
+		ev.preventDefault();
+		dispose();
+	};
+
+	const dispose = () => {
+		window.removeEventListener('click', onClick, true);
+		clearTimeout(timer);
+	};
+
+	const swallow = () => {
+		dispose();
+		window.addEventListener('click', onClick, true);
+		timer = setTimeout(dispose, 0);
+	};
+
+	return {swallow, dispose};
+};
