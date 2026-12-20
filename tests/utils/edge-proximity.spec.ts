@@ -66,6 +66,30 @@ describe('getEdgeProximity', () => {
 		});
 	});
 
+	it.each([2, 0.5])('measures in on-screen pixels inside a zoomed ancestor (scale %s)', (zoom) => {
+		const wrapper = document.createElement('div');
+		wrapper.style.scale = String(zoom);
+		wrapper.style.transformOrigin = '0 0';
+		document.body.appendChild(wrapper);
+		container.style.border = '5px solid';
+		wrapper.appendChild(container);
+		const {left, top} = container.getBoundingClientRect();
+		const border = 5 * zoom;
+
+		const x = left + border + 400 * zoom - 5;
+		const y = top + border + 300 * zoom - 5;
+
+		const edges = getEdgeProximity(container, x, y);
+
+		expect(edges).toEqual({
+			top: 300 * zoom - 5,
+			right: 5,
+			bottom: 5,
+			left: 400 * zoom - 5,
+		});
+		wrapper.remove();
+	});
+
 	it('returns negative distances when outside', () => {
 		const {left, top} = container.getBoundingClientRect();
 

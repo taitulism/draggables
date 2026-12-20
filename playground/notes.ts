@@ -83,6 +83,18 @@ bound.addEventListener('change', () => {
 	notes = createNotes();
 });
 
+const ZOOMS = [1, 1.5, 0.75];
+let zoomIdx = 0;
+const zoomBtn = document.getElementById('zoom')!;
+
+zoomBtn.addEventListener('click', () => {
+	zoomIdx = (zoomIdx + 1) % ZOOMS.length;
+	const z = ZOOMS[zoomIdx];
+	board.style.scale = tboard.style.scale = String(z);
+	board.style.marginBottom = `${board.offsetHeight * (z - 1) + 16}px`;
+	zoomBtn.textContent = `zoom: ${z}x`;
+});
+
 // t = translate
 createDragger(tboard, {
 	target: '.note',

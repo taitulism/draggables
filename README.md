@@ -392,6 +392,10 @@ createDragger(inner).on('grab', ({ev}) => ev.stopPropagation());
 If the page or any container scrolls mid-drag, `dx`/`dy` include the scroll distance, so the element stays under the pointer. For scrolling near edges, see the [Auto-Scroll](#auto-scroll) helper.
 
 
+### Scaled Containers
+Dragging works inside an ancestor scaled with CSS (`scale` or `transform: scale()`). Drag state values are in unscaled CSS pixels, so you can apply them directly.
+
+
 ### Touch
 Set `touch-action: none` on your draggables (or grips). Without it, the browser claims touch drags as page scrolls.
 
@@ -458,7 +462,7 @@ How far an element or the pointer is from each edge of a container (its padding 
 * `getEdgeProximity(container, rect)` - for an element. Pass its `getBoundingClientRect()`.
 * `getEdgeProximity(container, x, y)` - for the pointer.
 
-Returns `{top, right, bottom, left}` in px. Negative means outside.
+Returns `{top, right, bottom, left}` in on-screen px (after any CSS scaling). Negative means outside.
 
 Highlighting the board edges a note is near:
 ```js

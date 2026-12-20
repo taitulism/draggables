@@ -40,6 +40,14 @@
 		#board.near-bottom { border-bottom-color: #e33 }
 		#board.near-left { border-left-color: #e33 }
 
+		.stage {
+			transform-origin: 0 0;
+			background-image:
+				linear-gradient(#0002 1px, transparent 1px),
+				linear-gradient(90deg, #0002 1px, transparent 1px);
+			background-size: 20px 20px;
+		}
+
 		.grip {
 			width: 100%;
 			height: 20px;
@@ -57,6 +65,7 @@
 				<option value="pointer">pointer</option>
 			</select>
 		</label>
+		<button id="zoom">zoom: 1x</button>
 	</div>
 	<div id="board" class="stage">
 		<div class="note" data-name="note A" style="left: 20px; top: 20px">note A</div>

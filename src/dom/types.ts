@@ -34,6 +34,8 @@ export type DragState<O extends DraggerOptions = DraggerOptions> = {
 }
 	& (O extends {translate: true} ? TranslateData : Partial<TranslateData>)
 
+export type ContainerPoints = Pick<DragState, 'container' | 'startX' | 'startY' | 'x' | 'y'>
+
 export type DragEventHandler<O extends DraggerOptions = DraggerOptions> =
 	(dragState: DragState<O>) => void
 
@@ -86,6 +88,8 @@ export type Active = DragTarget & {
 	startLeft: number
 	startTop: number
 	startTranslate: Point | null
+	zoom: Point
+	containerZoom: Point
 	clampBox: BBox | null
 	containerElm: HTMLElement
 	containerBBox: BBox

@@ -12,6 +12,9 @@ import {
 	assertName,
 	clampMove,
 	measureBBox,
+	measureZoom,
+	toUnscaledPosition,
+	toUnscaledContainerPoints,
 	measureClampBox,
 	measureAnchoredBBox,
 	measureScrollAnchor,
@@ -48,19 +51,21 @@ export function createDragger<const O extends DraggerOptions = object> (
 		const {elm, grip, startLeft, startTop} = activeDrag;
 		const pos = compensateScroll(rawPos, activeDrag.scrollDelta);
 		const move = clampMove(activeDrag, pos, activeDrag.scrollDelta);
+		const localMove = toUnscaledPosition(move, activeDrag.zoom);
+		const localPos = toUnscaledPosition(pos, activeDrag.zoom);
 
 		(handlers[name] as DragEventHandler<O> | undefined)?.({
 			ev,
 			elm,
 			grip,
-			dx: move.dx,
-			dy: move.dy,
-			rawDx: pos.dx,
-			rawDy: pos.dy,
-			left: startLeft + move.dx,
-			top: startTop + move.dy,
-			...toContainerPoints(activeDrag, move),
-			...toTranslate(activeDrag, move),
+			dx: localMove.dx,
+			dy: localMove.dy,
+			rawDx: localPos.dx,
+			rawDy: localPos.dy,
+			left: startLeft + localMove.dx,
+			top: startTop + localMove.dy,
+			...toUnscaledContainerPoints(toContainerPoints(activeDrag, move), activeDrag.containerZoom),
+			...toTranslate(activeDrag, localMove),
 		} as DragState<O>);
 	};
 
@@ -90,6 +95,8 @@ export function createDragger<const O extends DraggerOptions = object> (
 			startLeft: elm.offsetLeft,
 			startTop: elm.offsetTop,
 			startTranslate: opts.translate ? readTranslate(elm) : null,
+			zoom: measureZoom(elm.parentElement ?? elm),
+			containerZoom: measureZoom(containerElm),
 			clampBox: opts.clamp ? measureClampBox(elm, ev, opts.clamp) : null,
 			containerElm,
 			containerBBox: measureBBox(containerElm),

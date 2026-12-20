@@ -3,6 +3,7 @@ import {clamp} from '../utils/clamp';
 import type {
 	Active,
 	BBox,
+	ContainerPoints,
 	DragEventName,
 	DraggerOptions,
 	Point,
@@ -78,13 +79,33 @@ export const readTranslate = (elm: HTMLElement): Point => {
 	};
 };
 
+const ratio = (screen: number, layout: number) => layout ? screen / layout : 1;
+
+export const measureZoom = (elm: HTMLElement): Point => {
+	const rect = elm.getBoundingClientRect();
+
+	return {x: ratio(rect.width, elm.offsetWidth), y: ratio(rect.height, elm.offsetHeight)};
+};
+
 export const measureBBox = (box: HTMLElement): BBox => {
 	const rect = box.getBoundingClientRect();
-	const left = rect.left + box.clientLeft;
-	const top = rect.top + box.clientTop;
+	const zoom = measureZoom(box);
+	const left = rect.left + box.clientLeft * zoom.x;
+	const top = rect.top + box.clientTop * zoom.y;
 
-	return {left, top, right: left + box.clientWidth, bottom: top + box.clientHeight};
+	return {
+		left,
+		top,
+		right: left + box.clientWidth * zoom.x,
+		bottom: top + box.clientHeight * zoom.y,
+	};
 };
+
+export const toUnscaledPosition = (pos: DragPosition, zoom: Point): DragPosition => ({
+	...pos,
+	dx: pos.dx / zoom.x,
+	dy: pos.dy / zoom.y,
+});
 
 export const measureClampBox = (
 	elm: HTMLElement,
@@ -104,14 +125,14 @@ export const measureScrollAnchor = (box: HTMLElement): ScrollAnchor => {
 	return {left, top, scrollLeft: box.scrollLeft, scrollTop: box.scrollTop};
 };
 
-export const measureScrollDelta = ({containerElm, scrollAnchor}: Active): ScrollDelta => {
+export const measureScrollDelta = ({containerElm, scrollAnchor, containerZoom}: Active): ScrollDelta => {
 	const {left, top} = containerElm.getBoundingClientRect();
 
 	return {
 		shiftX: scrollAnchor.left - left,
 		shiftY: scrollAnchor.top - top,
-		ownX: containerElm.scrollLeft - scrollAnchor.scrollLeft,
-		ownY: containerElm.scrollTop - scrollAnchor.scrollTop,
+		ownX: (containerElm.scrollLeft - scrollAnchor.scrollLeft) * containerZoom.x,
+		ownY: (containerElm.scrollTop - scrollAnchor.scrollTop) * containerZoom.y,
 	};
 };
 
@@ -153,7 +174,7 @@ export const clampMove = (
 export const toContainerPoints = (
 	{startX, startY, containerElm, containerBBox}: Active,
 	{dx, dy}: DragPosition,
-) => {
+): ContainerPoints => {
 	const startContainerX = startX - containerBBox.left;
 	const startContainerY = startY - containerBBox.top;
 	return {
@@ -164,6 +185,14 @@ export const toContainerPoints = (
 		y: startContainerY + dy,
 	};
 };
+
+export const toUnscaledContainerPoints = (points: ContainerPoints, zoom: Point): ContainerPoints => ({
+	container: points.container,
+	startX: points.startX / zoom.x,
+	startY: points.startY / zoom.y,
+	x: points.x / zoom.x,
+	y: points.y / zoom.y,
+});
 
 export const toTranslate = ({startTranslate}: Active, {dx, dy}: DragPosition) => {
 	if (!startTranslate) return {};
